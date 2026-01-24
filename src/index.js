@@ -1,6 +1,7 @@
 import { Client, IntentsBitField } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
-import { readFromFile, initializeFile } from './Storage.js';
+import { readFromFile, initializeFile, getALog, deleteFile } from './Storage.js';
+import {statSync} from 'node:fs';
 
 const client = new Client({intents : [
     IntentsBitField.Flags.Guilds,
@@ -35,8 +36,23 @@ client.on('interactionCreate', async (interaction) => {
         interaction.reply('pong');
     }
     if (interaction.commandName === 'logs') {
-        interaction.reply(`${await readFromFile()}`);
+        const data = await readFromFile();
+        if (!data && data.trim().length === 0) {
+            interaction.reply(`The File is Empty`);
+        }
+        else {
+            interaction.reply(`${data}`);
+        } 
+    }
+    if (interaction.commandName === 'selogs') {
+        const args = interaction.commandName.split('\s');
+        if (args.length > 2) interaction.reply('Invalid number of arguments. Try again');
+        interaction.reply(`${await getALog(args[1])}`);
+    }
+    if (interaction.commandName === 'delogs') {
+        if (deleteFile()) {
+            interaction.reply(`File has been deleted`);
+        }
     }
 });
-
-client.login("MTQ2Mjc1MjU4MDk0OTI1MDA1MA.GsbAYH.7FcfVm-Jy17Ink7PrJ6raiKxfirk01Bh6LCO-Y");
+client.login(process.env.TOKEN);
