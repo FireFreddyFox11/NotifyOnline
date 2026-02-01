@@ -1,4 +1,4 @@
-import { readFile, writeFile, access} from 'node:fs/promises';
+import { readFile, writeFile, access } from 'node:fs/promises';
 import { appendFile, constants, createReadStream, rmSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
@@ -29,11 +29,14 @@ async function fileExists(file) {
 }
 
 export function writeToFile(data) {
-  appendFile(fName, `${data}\n`, 'utf-8', (err) => {
-    if (err) {
-      console.error('Failed to append to file:', err);
-    }
-  });
+  if (pattern.test(data)) {
+    appendFile(fName, `${data}\n`, 'utf-8', (err) => {
+      if (err) {
+        console.error('Failed to append to file:', err);
+      }
+    });
+  }
+
 }
 
 async function readFromFile() {
@@ -46,9 +49,9 @@ async function readFromFile() {
     const data = await readFile(fName, 'utf-8');
 
     const outputData = data.split(/\r?\n/)
-    .filter(line => line.trim() !== "")
-    .map((line, index) => `${index + 1}. ${line}`)
-    .join('\n');
+      .filter(line => line.trim() !== "")
+      .map((line, index) => `${index + 1}. ${line}`)
+      .join('\n');
 
     return outputData;
 
@@ -58,7 +61,7 @@ async function readFromFile() {
   }
 }
 
-function doesExist(){
+function doesExist() {
   if (!fileExists(fName)) {
     console.log('The file does not exist');
     return;
@@ -89,18 +92,18 @@ async function getALog(index) {
     console.log('Cannot exceed length of the index');
     return;
   }
-  return lines.at(index);
+  return lines.at(index - 1);
 }
 
 export function deleteFile() {
   if (!doesExist()) return;
   try {
-    rmSync(fName); 
-    return true; 
+    rmSync(fName);
+    return true;
   } catch (e) {
     console.error(`Error deleting file: ${e.message}`);
     return false;
   }
 }
 
-export { readFromFile, initializeFile, getALog};
+export { readFromFile, initializeFile, getALog };

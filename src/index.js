@@ -1,13 +1,15 @@
 import { Client, IntentsBitField } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile } from './Storage.js';
-import {statSync} from 'node:fs';
+import { statSync } from 'node:fs';
 
-const client = new Client({intents : [
-    IntentsBitField.Flags.Guilds,
-    IntentsBitField.Flags.GuildMessages,
-    IntentsBitField.Flags.MessageContent
-]});
+const client = new Client({
+    intents: [
+        IntentsBitField.Flags.Guilds,
+        IntentsBitField.Flags.GuildMessages,
+        IntentsBitField.Flags.MessageContent
+    ]
+});
 new ScoutGUI(client);
 client.once('clientReady', () => {
     console.log(`Ready to use the bot: ${client.user.tag}`);
@@ -19,11 +21,11 @@ client.on('messageCreate', async (message) => {
         const args = message.content.split(' ');
         const amount = parseInt(args[1]);
 
-        if (isNaN(amount)) {message.reply("Please enter a suitable amounts");}
+        if (isNaN(amount)) { message.reply("Please enter a suitable amounts"); }
 
         await message.channel.bulkDelete(amount, true)
-        .then(messages => console.log(`${messages.size} messages have deleted all the messages`))
-        .catch(err => console.log(`${err} has been caught`, err));
+            .then(messages => console.log(`${messages.size} messages have deleted all the messages`))
+            .catch(err => console.log(`${err} has been caught`, err));
     }
     if (message.content === "!exit") {
         process.exit();
@@ -42,11 +44,14 @@ client.on('interactionCreate', async (interaction) => {
         }
         else {
             interaction.reply(`${data}`);
-        } 
+        }
     }
     if (interaction.commandName === 'selogs') {
         const args = interaction.commandName.split('\s');
-        if (args.length > 2) interaction.reply('Invalid number of arguments. Try again');
+        if (args.length > 2) {
+            interaction.reply('Invalid number of arguments. Try again');
+            return;
+        }
         interaction.reply(`${await getALog(args[1])}`);
     }
     if (interaction.commandName === 'delogs') {

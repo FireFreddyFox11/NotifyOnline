@@ -5,9 +5,7 @@ import {
     ActionRowBuilder,
     TextInputStyle, // We only need TextInputStyle now
     Events,
-    MessageFlags,
-    LabelBuilder,
-    time
+    MessageFlags
 } from 'discord.js';
 
 
@@ -32,22 +30,31 @@ class ScoutGUI {
             .setRequired(true)
             .setMaxLength(100);
 
-        const timeInput = new TextInputBuilder()
-            .setCustomId('time_input')
-            .setLabel('Enter the amount of time left (e.g. 67)')
+        const hourInput = new TextInputBuilder()
+            .setCustomId('hour_input')
+            .setLabel('Hours left')
+            .setStyle(TextInputStyle.Short)
+            .setRequired(false)
+            .setMaxLength(10);
+
+        const minuteInput = new TextInputBuilder()
+            .setCustomId('minute_input')
+            .setLabel('Minutes left')
             .setStyle(TextInputStyle.Short)
             .setRequired(true)
             .setMaxLength(10);
-        // Wrap each input in its own Action Row
+
         const eventRow = new ActionRowBuilder().setComponents(eventInput);
         const locationRow = new ActionRowBuilder().setComponents(locationInput);
-        const timeRow = new ActionRowBuilder().setComponents(timeInput);
+
+        const hourRow = new ActionRowBuilder().setComponents(hourInput);
+        const minuteRow = new ActionRowBuilder().setComponents(minuteInput);
 
         // Assemble the Modal
         const modal = new ModalBuilder()
             .setCustomId('scout')
             .setTitle('Scout Handler')
-            .setComponents(eventRow, locationRow, timeRow);
+            .setComponents(eventRow, locationRow, hourRow, minuteRow);
 
         return modal;
     }
@@ -71,10 +78,11 @@ class ScoutGUI {
 
                     const event = interaction.fields.getTextInputValue('event_input');
                     const location = interaction.fields.getTextInputValue('location_input');
-                    const time = interaction.fields.getTextInputValue('time_input');
+                    const hour = interaction.fields.getTextInputValue('hour_input');
+                    const minute = interaction.fields.getTextInputValue('minute_input');
                     const userName = interaction.user.username;
 
-                    const sContent = `**${event}-${location}-${this.getTime()}UTC-Pops at: ${this.getAmountTimeLeft(time)}-Timed by: ${userName}**`;
+                    const sContent = `**${event}-${location}-${this.getTime()}UTC-Pops at: ${this.getAmountTimeLeftUTC(hour, minute)}UTC-Timed by: ${userName}**`;
 
                     await writeToFile(sContent);
 
@@ -114,6 +122,22 @@ class ScoutGUI {
         return `${fHours}:${fMins}`;
     }
 
+    getAmountTimeLeftUTC(hours, minutes) {
+        if (!this.determineCorrect(hours) || !this.determineCorrect(minutes)) {
+            console.log('Regex does not match');
+            return;
+        }
+        const now = new Date();
+
+        now.setUTCHours(now.getUTCHours() + parseInt(hours, 10));
+        now.setUTCMinutes(now.getUTCMinutes() + parseInt(minutes, 10))
+
+        const fHours = now.getUTCHours().toString().padStart(2, '0');
+        const fMins = now.getUTCMinutes().toString().padStart(2, '0');
+
+        return `${fHours}:${fMins}`;
+    }
+
     getTime() {
         const currentTime = new Date();
         const hoursUTC = currentTime.getUTCHours();
@@ -125,7 +149,7 @@ class ScoutGUI {
         return `${formattedHours}:${formattedMinutes}`;
     }
 
-    
+
 }
 
 
