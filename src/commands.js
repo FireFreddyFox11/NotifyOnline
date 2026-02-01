@@ -2,35 +2,43 @@ import { REST, Routes, SlashCommandBuilder } from 'discord.js';
 
 const commands = [
     {
-        "name" : "ping",
-        "description" : "triggerfish"
+        "name": "ping",
+        "description": "triggerfish"
     },
     {
-        "name" : "logs",
-        "description" : "View the logs of the events created"
+        "name": "logs",
+        "description": "View the logs of the events created"
     },
     {
-        "name" : "delogs",
-        "description" : "Remove everything from the file"
+        "name": "delogs",
+        "description": "Remove everything from the file"
     },
     {
-        "name" : "selogs",
-        "description" : "Select a specific log (e.g selLogs 1)",
+        "name": "selogs",
+        "description": "Fetches a log by ID",
+        "options": [
+            {
+                "name": "id",
+                "type": 3,
+                "description": "The ID of the log",
+                "required": true
+            }
+        ]
     },
     new SlashCommandBuilder()
-    .setName('scout')
-    .setDescription('Scout gui for discord')
-    .toJSON(),
+        .setName('scout')
+        .setDescription('Scout gui for discord')
+        .toJSON(),
 ]
 
-const rest = new REST({ version : '10'}).setToken(process.env.TOKEN);
+const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
 
 (async () => {
     try {
         console.log('Registering commands');
         await rest.put(
             Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),
-            {body: commands}
+            { body: commands }
         )
         console.log('Commands have been registered');
     }

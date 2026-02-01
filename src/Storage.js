@@ -83,16 +83,15 @@ async function getALog(index) {
   });
 
   for await (const d of data) {
-    // Only add non-empty lines
     if (d.trim()) {
       lines.push(d);
     }
   }
-  if (index > lines.length) {
+  if (index > lines.length || index <= 0) {
     console.log('Cannot exceed length of the index');
     return;
   }
-  return lines.at(index - 1);
+  return lines.at(index-1);
 }
 
 export function deleteFile() {

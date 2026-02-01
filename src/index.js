@@ -1,7 +1,6 @@
 import { Client, IntentsBitField } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile } from './Storage.js';
-import { statSync } from 'node:fs';
 
 const client = new Client({
     intents: [
@@ -32,6 +31,7 @@ client.on('messageCreate', async (message) => {
     }
 });
 
+
 client.on('interactionCreate', async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
     if (interaction.commandName === 'ping') {
@@ -47,12 +47,22 @@ client.on('interactionCreate', async (interaction) => {
         }
     }
     if (interaction.commandName === 'selogs') {
-        const args = interaction.commandName.split('\s');
-        if (args.length > 2) {
-            interaction.reply('Invalid number of arguments. Try again');
-            return;
+        const logId = interaction.options.getString('id');
+
+        if (!logId) {
+            return interaction.reply('Please provide a log ID.');
         }
-        interaction.reply(`${await getALog(args[1])}`);
+        if (parseInt(logId) <= 0) {
+            return interaction.reply('Invalid index provided');
+        }
+
+        try {
+            const logData = await getALog(parseInt(logId));
+            await interaction.reply(`${logData}`);
+        } catch (err) {
+            console.error(err);
+            await interaction.reply('Error fetching that log.');
+        }
     }
     if (interaction.commandName === 'delogs') {
         if (deleteFile()) {
