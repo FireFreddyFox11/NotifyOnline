@@ -1,10 +1,10 @@
 import { readFile, writeFile, access } from 'node:fs/promises';
-import { appendFile, constants, createReadStream, rmSync } from 'node:fs';
+import { appendFile, constants, createReadStream, rmSync, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 let fName = 'data.txt';
 
-const pattern = /(.+)\-(.+)\-([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-Pops\sat:\s([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-Timed\sby:\s(.+)/g;
+const pattern = /(.+)\-(.+)\-([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-Pops\sat:\s<t:(\d+):R>\-Timed\sby:\s(.+)/;
 
 async function initializeFile() {
   try {
@@ -39,6 +39,12 @@ export function writeToFile(data) {
 
 }
 
+export function sortRecords() {
+  const data = readFile(fName, 'utf-8');
+
+  
+}
+
 async function readFromFile() {
   if (!fileExists(fName)) {
     console.log('The file does not exist');
@@ -52,6 +58,8 @@ async function readFromFile() {
       .filter(line => line.trim() !== "")
       .map((line, index) => `${index + 1}. ${line}`)
       .join('\n');
+
+    
 
     return outputData;
 
@@ -91,18 +99,26 @@ async function getALog(index) {
     console.log('Cannot exceed length of the index');
     return;
   }
-  return lines.at(index-1);
+  return lines.at(index - 1);
 }
 
 export function deleteFile() {
   if (!doesExist()) return;
+  const date = new Date();
+  if (date.getUTCHours() >= 10) {
+    if (existsSync(fName)) {
+      rmSync(fName);
+      return true;
+    }
+  }
   try {
     rmSync(fName);
     return true;
-  } catch (e) {
+  }
+  catch (e) {
     console.error(`Error deleting file: ${e.message}`);
     return false;
   }
 }
 
-export { readFromFile, initializeFile, getALog };
+export { readFromFile, initializeFile, getALog, sortRecords };

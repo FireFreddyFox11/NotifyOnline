@@ -81,9 +81,13 @@ class ScoutGUI {
                     const hour = interaction.fields.getTextInputValue('hour_input');
                     const minute = interaction.fields.getTextInputValue('minute_input');
                     const userName = interaction.user.username;
-
-                    const sContent = `**${event}-${location}-${this.getTime()}UTC-Pops at: ${this.getAmountTimeLeftUTC(hour, minute)}UTC-Timed by: ${userName}**`;
-
+                    if (hour === 0) {
+                        hour = 0;
+                    }
+                    if (minute === 0) {
+                        minute = 0;
+                    }
+                    const sContent = `**${event}-${location}-${this.getTime()}UTC-Pops at: ${this.getUnixTime((hour * 3600) + (minute * 60))}-Timed by: ${userName}**`;
                     await writeToFile(sContent);
 
                     await interaction.editReply({ content: sContent });
@@ -102,6 +106,13 @@ class ScoutGUI {
         let pat = /^[0-9]{0,6}$/;
         return pat.test(timeValue);
     }
+
+    getUnixTime(value) {
+    if (value === null || value === undefined) {
+        return `<t:${Math.floor(Date.now() / 1000)}:R>`;
+    }
+    return `<t:${Math.floor(Date.now() / 1000) + value}:R>`;
+}
 
     getAmountTimeLeft(tValue) {
         if (!this.determineCorrect(tValue)) {
