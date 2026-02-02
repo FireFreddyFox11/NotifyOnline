@@ -74,7 +74,7 @@ class ScoutGUI {
 
             if (interaction.isModalSubmit() && interaction.customId === 'scout') {
                 try {
-                    await interaction.deferReply({ flags: [null] });
+                    await interaction.deferReply();
 
                     const event = interaction.fields.getTextInputValue('event_input');
                     const location = interaction.fields.getTextInputValue('location_input');
