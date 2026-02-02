@@ -1,4 +1,4 @@
-import { Client, IntentsBitField } from 'discord.js';
+import { Client, IntentsBitField, MessageFlags } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 
@@ -99,6 +99,16 @@ client.on('interactionCreate', async (interaction) => {
     if (interaction.commandName === 'delogs') {
         if (deleteFile()) {
             interaction.reply(`File has been deleted`);
+        }
+    }
+    if (interaction.commandName === 'clear') {
+        const index = interaction.options.getString('id');
+        try {
+            await interaction.channel.bulkDelete(parseInt(index), true);
+            await interaction.reply(`${index} message(s) deleted`);
+        }   
+        catch (err) {
+            interaction.reply(`An error has occurred: ${err}`);
         }
     }
 });

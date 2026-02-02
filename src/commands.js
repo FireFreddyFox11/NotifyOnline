@@ -37,6 +37,18 @@ const commands = [
             }
         ]
     },
+    {
+        "name" : "clear",
+        "description" : "Clears the chat messages",
+        "options" : [
+            {
+                "name" : "id",
+                "type" : 3,
+                "description" : "The amount of messages to clear",
+                "required" : true
+            }
+        ]
+    },
     new SlashCommandBuilder()
         .setName('scout')
         .setDescription('Scout gui for discord')
