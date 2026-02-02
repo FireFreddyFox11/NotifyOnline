@@ -2,6 +2,18 @@ import { Client, IntentsBitField } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 
+import express from 'express';
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.get('/',(req, res) => {
+  res.send('Bot is running');
+});
+
+app.listen(port, () => {
+  console.log(`Keeping bot alive on port: ${port}`)
+});
+
 const client = new Client({
     intents: [
         IntentsBitField.Flags.Guilds,

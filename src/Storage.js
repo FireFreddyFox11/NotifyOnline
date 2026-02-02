@@ -2,19 +2,6 @@ import { readFile, writeFile, access } from 'node:fs/promises';
 import { appendFile, constants, createReadStream, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
-import express from 'express';
-const app = express();
-const port = 3000;
-
-app.get('/',(req, res) => {
-  res.send('Bot is running');
-});
-
-app.listen(port, () => {
-  console.log(`Keeping bot alive on port: ${port}`)
-});
-
-
 let fName = 'data.txt';
 
 const pattern = /(.+)\-(.+)\-([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-<t:(\d+):R>\-Timed\sby:\s(.+)/;
