@@ -103,12 +103,13 @@ client.on('interactionCreate', async (interaction) => {
     }
     if (interaction.commandName === 'clear') {
         const index = interaction.options.getString('id');
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         try {
             await interaction.channel.bulkDelete(parseInt(index), true);
             await interaction.reply(`${index} message(s) deleted`);
         }   
         catch (err) {
-            interaction.reply(`An error has occurred: ${err}`);
+            await interaction.editReply(`An error has occurred: ${err}`);
         }
     }
 });
