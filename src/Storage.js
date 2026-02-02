@@ -1,10 +1,23 @@
 import { readFile, writeFile, access } from 'node:fs/promises';
-import { appendFile, constants, createReadStream, rmSync, existsSync } from 'node:fs';
+import { appendFile, constants, createReadStream, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+
+import express from 'express';
+const app = express();
+const port = 3000;
+
+app.get('/',(req, res) => {
+  res.send('Bot is running');
+});
+
+app.listen(port, () => {
+  console.log(`Keeping bot alive on port: ${port}`)
+});
+
 
 let fName = 'data.txt';
 
-const pattern = /(.+)\-(.+)\-([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-Pops\sat:\s<t:(\d+):R>\-Timed\sby:\s(.+)/;
+const pattern = /(.+)\-(.+)\-([0-1][0-9]|2[0-3]):([0-5][0-9])UTC\-<t:(\d+):R>\-Timed\sby:\s(.+)/;
 
 async function initializeFile() {
   try {
@@ -36,14 +49,49 @@ export function writeToFile(data) {
       }
     });
   }
-
 }
 
-export function sortRecords() {
-  const data = readFile(fName, 'utf-8');
+async function sortRecords(filePath) {
+  const rawContent = readFileSync(filePath, 'utf-8');
+  const lines = rawContent.split(/\r?\n/).filter(l => l.trim());
 
-  
+  const parsed = lines.map(line => {
+    const match = line.match(/in (\d+) minutes/);
+    const minutes = match ? parseInt(match[1]) : 0;
+    const unix = Math.floor(Date.now() / 1000) + (minutes * 60);
+    return { line, unix };
+  });
+
+  // Sort by time
+  parsed.sort((a, b) => a.unix - b.unix);
+
+  // Return just the strings in order
+  return parsed.map(p => p.line);
 }
+
+async function sortAndSaveFile(filePath) {
+  const rawContent = readFileSync(filePath, 'utf-8');
+  const lines = rawContent.split(/\r?\n/).filter(l => l.trim());
+
+  const parsed = lines.map(line => {
+    const match = line.match(/in (\d+) minutes/);
+    const minutes = match ? parseInt(match[1]) : 0; // Note: added [1] to get the capture group
+    const unix = Math.floor(Date.now() / 1000) + (minutes * 60);
+    return { line, unix };
+  });
+
+  parsed.sort((a, b) => a.unix - b.unix);
+
+  const sortedString = parsed.map(p => p.line).join('\n');
+
+  // WRITE back to the file so it changes on your disk
+  writeFileSync(filePath, sortedString, 'utf-8');
+
+  // RETURN the string so readFromFile can use it
+  return sortedString;
+}
+
+
 
 async function readFromFile() {
   if (!fileExists(fName)) {
@@ -52,20 +100,21 @@ async function readFromFile() {
   }
 
   try {
-    const data = await readFile(fName, 'utf-8');
+    const fData = await readFile(fName, 'utf-8');
 
-    const outputData = data.split(/\r?\n/)
+    if (!fData) return "File is empty or could not be sorted.";
+
+    const outputData = fData
+      .split(/\r?\n/)
       .filter(line => line.trim() !== "")
-      .map((line, index) => `${index + 1}. ${line}`)
+      .map((line, index) => {return `${index + 1}. ${line}`;})
       .join('\n');
-
-    
 
     return outputData;
 
   } catch (error) {
-    console.log(error);
-    return;
+    console.error("Error in readFromFile:", error);
+    return "An error occurred.";
   }
 }
 
@@ -102,6 +151,16 @@ async function getALog(index) {
   return lines.at(index - 1);
 }
 
+export function deleteRecord(index) {
+  if (!doesExist()) return;
+  const lines = data.split(/\r?\n/).filter(line => line.trim() !== "");
+
+  // Arrays are 0-indexed, so we subtract 1 from the user's number
+  const filteredLines = lines.filter((_, index) => index !== (indexToRemove - 1));
+
+  writeFileSync(fName, filteredLines.join('\n'), 'utf-8');
+}
+
 export function deleteFile() {
   if (!doesExist()) return;
   const date = new Date();
@@ -121,4 +180,4 @@ export function deleteFile() {
   }
 }
 
-export { readFromFile, initializeFile, getALog, sortRecords };
+export { readFromFile, initializeFile, getALog};

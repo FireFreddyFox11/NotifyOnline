@@ -85,9 +85,9 @@ class ScoutGUI {
                         hour = 0;
                     }
                     if (minute === 0) {
-                        minute = 0;
+                        minute = 0
                     }
-                    const sContent = `**${event}-${location}-${this.getTime()}UTC-Pops at: ${this.getUnixTime((hour * 3600) + (minute * 60))}-Timed by: ${userName}**`;
+                    const sContent = `**${event}-${location}-${this.getTime()}UTC-${this.getUnixTime((hour * 3600) + (minute * 60))}-Timed by: ${userName}**`;
                     await writeToFile(sContent);
 
                     await interaction.editReply({ content: sContent });

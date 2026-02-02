@@ -25,6 +25,18 @@ const commands = [
             }
         ]
     },
+    {
+        "name" : "remlogs",
+        "description":"Remove a specific record",
+        "options" : [
+            {
+            "name" : "id",
+            "type" : 3,
+            "description" : "The index that needs to be removed",
+            "required" : true
+            }
+        ]
+    },
     new SlashCommandBuilder()
         .setName('scout')
         .setDescription('Scout gui for discord')

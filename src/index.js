@@ -1,6 +1,6 @@
 import { Client, IntentsBitField } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
-import { readFromFile, initializeFile, getALog, deleteFile } from './Storage.js';
+import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 
 const client = new Client({
     intents: [
@@ -46,6 +46,26 @@ client.on('interactionCreate', async (interaction) => {
             interaction.reply(`${data}`);
         }
     }
+    if (interaction.commandName === 'remlogs') {
+        const index = interaction.options.getString('rId');
+
+        if (!index) {
+            return interaction.reply('Index not found');
+        }
+
+        if (parseInt(index) <= 0) {
+            return interaction.reply('Invalid index provided');
+        }
+        try {
+            const data = deleteRecord(index);
+            await interaction.reply('Data has been deleted');
+        }
+        catch (err) {
+            console.error(err);
+            await interaction.reply('Error deleting that log.');
+        }
+    }
+
     if (interaction.commandName === 'selogs') {
         const logId = interaction.options.getString('id');
 
