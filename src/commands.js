@@ -1,4 +1,5 @@
 import { REST, Routes, SlashCommandBuilder } from 'discord.js';
+import {Strike} from './Strike.js';
 
 const commands = [
     {
@@ -49,6 +50,24 @@ const commands = [
             }
         ]
     },
+    {
+        "name" : "assign_strike",
+        "description" : "Assign strikes to players",
+        "options" : [
+            {   
+                "name" : "pname",
+                "type" : 3,
+                "description" : "Player to assign a strike to",
+                "required" : true
+            },
+            {
+                "name" : "reason",
+                "type" : 3,
+                "description" : "Reason for giving the player a strike",
+                "required" : true
+            }
+        ]
+    },
     new SlashCommandBuilder()
         .setName('scout')
         .setDescription('Scout gui for discord')
@@ -70,4 +89,7 @@ const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
         console.log(`An error has occurred: ${error}`);
     }
 })();
+
+new Strike().deletePlayer();
+
 

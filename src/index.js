@@ -1,17 +1,19 @@
-import { Client, IntentsBitField, MessageFlags } from 'discord.js';
+import { Client, EmbedBuilder, IntentsBitField, MessageFlags } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 
 import express from 'express';
+import { Strike } from './Strike.js';
 const app = express();
 const port = process.env.PORT || 3000;
+const pMap = new Map();
 
-app.get('/',(req, res) => {
-  res.send('Bot is running');
+app.get('/', (req, res) => {
+    res.send('Bot is running');
 });
 
 app.listen(port, () => {
-  console.log(`Keeping bot alive on port: ${port}`)
+    console.log(`Keeping bot alive on port: ${port}`)
 });
 
 const client = new Client({
@@ -102,9 +104,12 @@ client.on('interactionCreate', async (interaction) => {
         }
     }
     if (interaction.commandName === 'clear') {
-        const index = interaction.options.getString('id');
+        const index = interaction.options.getInteger('id');
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        await interaction.channel.bulkDelete(parseInt(index), true);
+        await interaction.channel.bulkDelete(index, true);
+    }
+    if (interaction.commandName === 'assign_strike') {
+        new Strike(interaction, pMap).build();
     }
 });
 client.login(process.env.TOKEN);

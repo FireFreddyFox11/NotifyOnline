@@ -3,9 +3,8 @@ import {
     ModalBuilder,
     TextInputBuilder,
     ActionRowBuilder,
-    TextInputStyle, // We only need TextInputStyle now
+    TextInputStyle,
     Events,
-    MessageFlags
 } from 'discord.js';
 
 
@@ -54,7 +53,7 @@ class ScoutGUI {
         const modal = new ModalBuilder()
             .setCustomId('scout')
             .setTitle('Scout Handler')
-            .setComponents(eventRow, locationRow, hourRow, minuteRow);
+            .setLabelComponents(eventRow, locationRow, hourRow, minuteRow);
 
         return modal;
     }
@@ -88,7 +87,7 @@ class ScoutGUI {
                         minute = 0
                     }
                     const sContent = `**${event}-${location}-${this.getTime()}UTC-${this.getUnixTime((hour * 3600) + (minute * 60))}-Timed by: ${userName}**`;
-                    await writeToFile(sContent);
+                    writeToFile(sContent);
 
                     await interaction.editReply({ content: sContent });
 
