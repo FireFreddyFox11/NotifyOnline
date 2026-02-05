@@ -1,4 +1,4 @@
-import { Client, EmbedBuilder, IntentsBitField, MessageFlags } from 'discord.js';
+import { Client, IntentsBitField, MessageFlags } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 
@@ -100,7 +100,7 @@ client.on('interactionCreate', async (interaction) => {
     }
     if (interaction.commandName === 'delogs') {
         if (deleteFile()) {
-            interaction.reply(`File has been deleted`);
+            await interaction.reply(`File has been deleted`);
         }
     }
     if (interaction.commandName === 'clear') {
@@ -109,7 +109,13 @@ client.on('interactionCreate', async (interaction) => {
         await interaction.channel.bulkDelete(index, true);
     }
     if (interaction.commandName === 'assign_strike') {
-        new Strike(interaction, pMap).build();
+        const cStrike = new Strike(interaction, pMap);
+        try {
+            cStrike.build();
+        }
+        catch (error) {
+            await interaction.reply("You don't have permission to use this command");
+        }
     }
 });
 client.login(process.env.TOKEN);

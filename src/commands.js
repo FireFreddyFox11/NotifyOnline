@@ -1,5 +1,4 @@
-import { REST, Routes, SlashCommandBuilder } from 'discord.js';
-import {Strike} from './Strike.js';
+import { REST, Routes, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 
 const commands = [
     {
@@ -90,6 +89,5 @@ const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
     }
 })();
 
-new Strike().deletePlayer();
 
 
