@@ -52,9 +52,8 @@ class ScoutGUI {
         // Assemble the Modal
         const modal = new ModalBuilder()
             .setCustomId('scout')
-            .setTitle('Scout Handler')
-            .setLabelComponents(eventRow, locationRow, hourRow, minuteRow);
-
+            .setTitle('Scout Handler');
+        modal.components.push(eventRow, locationRow, hourRow, minuteRow);
         return modal;
     }
 
