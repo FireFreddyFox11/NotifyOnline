@@ -5,6 +5,8 @@ import {
     ActionRowBuilder,
     TextInputStyle,
     Events,
+    StringSelectMenuBuilder,
+    StringSelectMenuOptionBuilder,
 } from 'discord.js';
 
 
@@ -22,9 +24,9 @@ class ScoutGUI {
             .setRequired(true)
             .setMaxLength(100);
 
-        const locationInput = new TextInputBuilder()
+        const select = new TextInputBuilder()
             .setCustomId('location_input')
-            .setLabel('Enter the location')
+            .setLabel('Enter the location of the event')
             .setStyle(TextInputStyle.Short)
             .setRequired(true)
             .setMaxLength(100);
@@ -43,11 +45,11 @@ class ScoutGUI {
             .setRequired(true)
             .setMaxLength(10);
 
-        const eventRow = new ActionRowBuilder().setComponents(eventInput);
-        const locationRow = new ActionRowBuilder().setComponents(locationInput);
+        const eventRow = new ActionRowBuilder().addComponents(eventInput);
+        const locationRow = new ActionRowBuilder().addComponents(select);
 
-        const hourRow = new ActionRowBuilder().setComponents(hourInput);
-        const minuteRow = new ActionRowBuilder().setComponents(minuteInput);
+        const hourRow = new ActionRowBuilder().addComponents(hourInput);
+        const minuteRow = new ActionRowBuilder().addComponents(minuteInput);
 
         // Assemble the Modal
         const modal = new ModalBuilder()
@@ -157,8 +159,6 @@ class ScoutGUI {
 
         return `${formattedHours}:${formattedMinutes}`;
     }
-
-
 }
 
 
