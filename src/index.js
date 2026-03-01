@@ -1,7 +1,7 @@
 import { Client, IntentsBitField, MessageFlags } from 'discord.js';
 import { ScoutGUI } from './ScoutGUI.js';
+import { ScoutSimpleGUI } from './ScoutSimpleGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
-
 import express from 'express';
 import { Strike } from './Strike.js';
 const app = express();
@@ -23,7 +23,6 @@ const client = new Client({
         IntentsBitField.Flags.MessageContent
     ]
 });
-new ScoutGUI(client);
 client.once('clientReady', () => {
     console.log(`Ready to use the bot: ${client.user.tag}`);
     initializeFile();
@@ -115,6 +114,15 @@ client.on('interactionCreate', async (interaction) => {
         }
         catch (error) {
             await interaction.reply("You don't have permission to use this command");
+        }
+    }
+    if (interaction.commandName == 'scout') {
+        const cScout = new ScoutSimpleGUI(interaction);
+        try {
+            cScout.build();
+        }
+        catch (error) {
+            await interaction.reply(`Error occurred due to: ${error}`);
         }
     }
 });

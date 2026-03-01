@@ -5,8 +5,6 @@ import {
     ActionRowBuilder,
     TextInputStyle,
     Events,
-    StringSelectMenuBuilder,
-    StringSelectMenuOptionBuilder,
 } from 'discord.js';
 
 
