@@ -1,9 +1,10 @@
 import { Client, IntentsBitField, MessageFlags } from 'discord.js';
-import { ScoutGUI } from './ScoutGUI.js';
 import { ScoutSimpleGUI } from './ScoutSimpleGUI.js';
 import { readFromFile, initializeFile, getALog, deleteFile, deleteRecord } from './Storage.js';
 import express from 'express';
 import { Strike } from './Strike.js';
+import blackZones from "./location.js";
+import Events from "./event.js";
 const app = express();
 const port = process.env.PORT || 3000;
 const pMap = new Map();
@@ -46,6 +47,19 @@ client.on('messageCreate', async (message) => {
 
 
 client.on('interactionCreate', async (interaction) => {
+    const cScout = new ScoutSimpleGUI(interaction);
+    if (interaction.isAutocomplete()) {
+        const focusedPart = interaction.options.getFocused(true);
+        const userInput = focusedPart.value.toLowerCase();
+        if (focusedPart.name == 'location_name') {
+            const filteredZones = blackZones.filter(choice => choice.name.toLowerCase().includes(userInput)).slice(0, 25);
+            await interaction.respond(filteredZones);
+        }
+        if (focusedPart.name == 'event_name') {
+            const filteredEvents = Events.filter(choice => choice.name.toLowerCase().includes(userInput)).slice(0, 25);
+            await interaction.respond(filteredEvents);
+        }
+    }
     if (!interaction.isChatInputCommand()) return;
     if (interaction.commandName === 'ping') {
         interaction.reply('pong');
@@ -117,7 +131,6 @@ client.on('interactionCreate', async (interaction) => {
         }
     }
     if (interaction.commandName == 'scout') {
-        const cScout = new ScoutSimpleGUI(interaction);
         try {
             cScout.build();
         }

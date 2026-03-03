@@ -67,50 +67,35 @@ const commands = [
             }
         ]
     },
-    {
-        "name": "scout",
-        "description": "Report an event and location",
-        "options": [
-            {
-                "type": 3,
-                "name": "event_name",
-                "description": "Enter the event taking place",
-                "required": true
-            },
-            {
-                "type": 3,
-                "name": "location_name",
-                "description": "Select a location",
-                "required": true,
-                "choices": [
-                    {
-                        "name": "Deadvein Gully",
-                        "value": "Deadvein Gully"
-                    },
-                    {
-                        "name": "Forsaken Woods",
-                        "value": "Forsaken Woods"
-                    },
-                    {
-                        "name": "Iron Shallows",
-                        "value": "Iron Shallows"
-                    }
-                ]
-            },
-            {
-                "type": 3,
-                "name": "hours",
-                "description": "Hours left",
-                "required": true
-            },
-            {
-                "type": 3,
-                "name": "minutes",
-                "description": "Minutes left",
-                "required": true
-            }
-        ]
-    },
+    new SlashCommandBuilder()
+    .setName('scout')
+    .setDescription('Report an event and location')
+
+    .addStringOption(option =>
+        option.setName('event_name')
+            .setDescription('Enter the event taking place')
+            .setRequired(true)
+            .setAutocomplete(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('location_name')
+            .setDescription('Select a location')
+            .setRequired(true)
+            .setAutocomplete(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('hours')
+            .setDescription('Hours left')
+            .setRequired(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('minutes')
+            .setDescription('Minutes left')
+            .setRequired(true)
+    )
 ]
 
 const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
