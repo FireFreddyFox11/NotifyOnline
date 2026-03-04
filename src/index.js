@@ -132,7 +132,7 @@ client.on('interactionCreate', async (interaction) => {
     }
     if (interaction.commandName == 'scout') {
         try {
-            cScout.build();
+            await cScout.build();
         }
         catch (error) {
             await interaction.reply(`Error occurred due to: ${error}`);
