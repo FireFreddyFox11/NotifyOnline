@@ -70,7 +70,6 @@ const commands = [
     new SlashCommandBuilder()
     .setName('scout')
     .setDescription('Report an event and location')
-
     .addStringOption(option =>
         option.setName('event_name')
             .setDescription('Enter the event taking place')

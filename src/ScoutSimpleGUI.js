@@ -1,6 +1,4 @@
 import { writeToFile } from "./Storage.js";
-import blackZones from "./location.js";
-import Events from "./event.js";
 
 class ScoutSimpleGUI {
     constructor(interaction, jsonFile) {
@@ -8,8 +6,9 @@ class ScoutSimpleGUI {
         this.jsonFile = jsonFile;
     }
     async build() {
-        await this.interaction.deferReply();
-
+        if (!this.interaction.deferred && !this.interaction.replied) {
+            await this.interaction.deferReply();
+        }
         const eName = this.interaction.options.getString('event_name');
         const lName = this.interaction.options.getString('location_name');
         const hours = Number(this.interaction.options.getString('hours'));
