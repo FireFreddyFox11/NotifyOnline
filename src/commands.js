@@ -1,4 +1,4 @@
-import { REST, Routes, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+import { REST, Routes, SlashCommandBuilder } from 'discord.js';
 
 const commands = [
     {
@@ -26,51 +26,75 @@ const commands = [
         ]
     },
     {
-        "name" : "remlogs",
-        "description":"Remove a specific record",
-        "options" : [
+        "name": "remlogs",
+        "description": "Remove a specific record",
+        "options": [
             {
-            "name" : "id",
-            "type" : 3,
-            "description" : "The index that needs to be removed",
-            "required" : true
+                "name": "id",
+                "type": 3,
+                "description": "The index that needs to be removed",
+                "required": true
             }
         ]
     },
     {
-        "name" : "clear",
-        "description" : "Clears the chat messages",
-        "options" : [
+        "name": "clear",
+        "description": "Clears the chat messages",
+        "options": [
             {
-                "name" : "id",
-                "type" : 3,
-                "description" : "The amount of messages to clear",
-                "required" : true
+                "name": "id",
+                "type": 3,
+                "description": "The amount of messages to clear",
+                "required": true
             }
         ]
     },
     {
-        "name" : "assign_strike",
-        "description" : "Assign strikes to players",
-        "options" : [
-            {   
-                "name" : "pname",
-                "type" : 3,
-                "description" : "Player to assign a strike to",
-                "required" : true
+        "name": "assign_strike",
+        "description": "Assign strikes to players",
+        "options": [
+            {
+                "name": "pname",
+                "type": 3,
+                "description": "Player to assign a strike to",
+                "required": true,
             },
             {
-                "name" : "reason",
-                "type" : 3,
-                "description" : "Reason for giving the player a strike",
-                "required" : true
+                "name": "reason",
+                "type": 3,
+                "description": "Reason for giving the player a strike",
+                "required": true
             }
         ]
     },
     new SlashCommandBuilder()
-        .setName('scout')
-        .setDescription('Scout gui for discord')
-        .toJSON(),
+    .setName('scout')
+    .setDescription('Report an event and location')
+    .addStringOption(option =>
+        option.setName('event_name')
+            .setDescription('Enter the event taking place')
+            .setRequired(true)
+            .setAutocomplete(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('location_name')
+            .setDescription('Select a location')
+            .setRequired(true)
+            .setAutocomplete(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('hours')
+            .setDescription('Hours left')
+            .setRequired(true)
+    )
+
+    .addStringOption(option =>
+        option.setName('minutes')
+            .setDescription('Minutes left')
+            .setRequired(true)
+    )
 ]
 
 const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);

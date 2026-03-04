@@ -142,7 +142,6 @@ export function deleteRecord(index) {
   if (!doesExist()) return;
   const lines = data.split(/\r?\n/).filter(line => line.trim() !== "");
 
-  // Arrays are 0-indexed, so we subtract 1 from the user's number
   const filteredLines = lines.filter((_, index) => index !== (indexToRemove - 1));
 
   writeFileSync(fName, filteredLines.join('\n'), 'utf-8');
